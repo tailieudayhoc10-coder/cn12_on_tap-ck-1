@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CN12 ÔN TẬP HK I – Công nghệ 12 (Lâm nghiệp – Thủy sản)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0fdf9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    /* Thanh cuộn tinh tế */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0d9488;
+      border-radius: 9999px;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50">
+
+  <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-emerald-800 via-teal-700 to-cyan-800 text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+          <!-- Icon Rừng & Thủy sản SVG -->
+          <svg class="w-6 h-6 text-emerald-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3L4 14h5v4h6v-4h5L12 3z" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 20c2-1 4-1 6 0s4 1 6 0 4-1 6 0" stroke="#7dd3fc" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight truncate">CN12 ÔN TẬP HK I</h1>
+          <p class="text-[11px] sm:text-xs text-teal-100 truncate">Công nghệ 12 (Lâm nghiệp – Thủy sản) • THPT Nguyễn Thị Minh Khai</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Nút Bật/Tắt âm thanh -->
+        <button id="btnToggleSound" onclick="toggleSound()" title="Bật / Tắt âm thanh phản hồi"
+          class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center gap-1 text-xs font-semibold">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden sm:inline" id="soundLabel">Âm thanh</span>
+        </button>
+
+        <!-- Nút Cấu hình Google Sheet -->
+        <button onclick="openConfigModal()" title="Cấu hình Google Sheet & Mã Apps Script"
+          class="p-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 active:scale-95 transition flex items-center gap-1 text-xs font-semibold">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">Google Sheet</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh trạng thái khi đang làm bài -->
+    <div id="quizStatusBar" class="hidden bg-slate-900/90 border-t border-white/10 px-3 sm:px-6 py-2">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-semibold truncate" id="hudStudentInfo">Thí sinh</span>
+          <span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-200 font-medium hidden md:inline" id="hudModeLabel">Đề chuẩn 45 phút</span>
+        </div>
+
+        <div class="flex items-center gap-3 ml-auto">
+          <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">
+            <span class="text-slate-300">Đã làm:</span>
+            <span id="hudProgress" class="font-bold text-emerald-400">0/19</span>
+          </div>
+          <div id="timerBox" class="flex items-center gap-1.5 bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">
+            <span>⏱️</span>
+            <span id="hudTimer" class="font-mono font-bold text-amber-300 text-sm sm:text-base">45:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- MÀN HÌNH 1: BẮT ĐẦU & CHỌN CHẾ ĐỘ -->
+    <section id="screenStart" class="animate-pop space-y-6">
+      <!-- Banner giới thiệu -->
+      <div class="rounded-3xl bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-700 text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl space-y-3">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase">
+            🌿 Phạm vi: Chương I – Chương V (Bài 1 – Bài 12)
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+            Hệ thống Ôn tập & Kiểm tra Cuối học kì I – Công nghệ 12
+          </h2>
+          <p class="text-sm sm:text-base text-teal-100 leading-relaxed">
+            Bám sát ma trận & bản đặc tả (30% Lâm nghiệp – 70% Thủy sản). Tích hợp sơ đồ trực quan, chấm điểm tự động theo quy chế mới, lời giải chi tiết, cảnh báo lỗi dễ sai và gửi kết quả trực tiếp cho Giáo viên.
+          </p>
+        </div>
+        <!-- Họa tiết trang trí -->
+        <div class="hidden md:flex items-center justify-center absolute right-6 bottom-4 opacity-20 pointer-events-none">
+          <svg class="w-44 h-44" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="54" stroke="white" stroke-width="3" stroke-dasharray="6 6"/>
+            <path d="M60 20L32 62h18v18h20V62h18L60 20z" fill="white"/>
+            <path d="M22 92c12-6 24-6 38 0s26 6 38 0" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Form thông tin học sinh & lựa chọn chế độ -->
+      <div class="glass-card rounded-3xl shadow-md border border-teal-100 p-5 sm:p-7 space-y-6">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+            Thông tin học sinh
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Nhập đầy đủ họ tên và lớp để lưu bảng điểm và gửi kết quả cho giáo viên.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <div>
+              <label for="inputHoTen" class="block text-sm font-semibold text-slate-700 mb-1.5">Họ và tên thí sinh <span class="text-rose-500">*</span></label>
+              <input id="inputHoTen" type="text" placeholder="Ví dụ: Nguyễn Văn An"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none text-sm sm:text-base transition" />
+            </div>
+            <div>
+              <label for="inputLop" class="block text-sm font-semibold text-slate-700 mb-1.5">Lớp <span class="text-rose-500">*</span></label>
+              <input id="inputLop" type="text" placeholder="Ví dụ: 12D1"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none text-sm sm:text-base transition" />
+            </div>
+          </div>
+          <p id="startErrorMsg" class="hidden mt-2 text-sm font-medium text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-cyan-600 text-white flex items-center justify-center text-sm font-bold">2</span>
+            Chọn chế độ ôn tập
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4" id="modeSelector">
+            <!-- Chế độ 1: Đề chuẩn -->
+            <button type="button" onclick="selectMode('FULL')" data-mode="FULL"
+              class="mode-btn text-left p-4 rounded-2xl border-2 border-teal-600 bg-teal-50/70 transition flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-teal-600 text-white text-xs font-bold">KHUYÊN DÙNG</span>
+                <span class="text-xs font-bold text-teal-800">45 phút • 10,0 điểm</span>
+              </div>
+              <div>
+                <div class="font-bold text-slate-900 text-base">Đề Tổng Hợp Chuẩn Cấu Trúc</div>
+                <p class="text-xs text-slate-600 mt-1">Đầy đủ 3 phần: 12 câu TN (3,0đ) + 4 câu Đúng/Sai 16 ý (4,0đ) + 3 câu Tự luận (3,0đ).</p>
+              </div>
+            </button>
+
+            <!-- Chế độ 2: Nhận biết -->
+            <button type="button" onclick="selectMode('NB')" data-mode="NB"
+              class="mode-btn text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 bg-white transition flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">MỨC ĐỘ 1 (40%)</span>
+                <span class="text-xs font-semibold text-slate-500">10 câu TN + 6 ý Đ/S</span>
+              </div>
+              <div>
+                <div class="font-bold text-slate-900 text-base">Luyện tập: Nhận biết</div>
+                <p class="text-xs text-slate-600 mt-1">Củng cố khái niệm cốt lõi, quy chuẩn độ mặn, màu nước, các giai đoạn cây rừng, nhóm thủy sản.</p>
+              </div>
+            </button>
+
+            <!-- Chế độ 3: Thông hiểu -->
+            <button type="button" onclick="selectMode('TH')" data-mode="TH"
+              class="mode-btn text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 bg-white transition flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">MỨC ĐỘ 2 (40%)</span>
+                <span class="text-xs font-semibold text-slate-500">2 câu TN + 8 ý Đ/S + 2 TL</span>
+              </div>
+              <div>
+                <div class="font-bold text-slate-900 text-base">Luyện tập: Thông hiểu</div>
+                <p class="text-xs text-slate-600 mt-1">Phân tích cơ chế chuyển hóa Nitrogen, phân biệt phương thức nuôi, giải thích kĩ thuật chăm sóc rừng.</p>
+              </div>
+            </button>
+
+            <!-- Chế độ 4: Vận dụng -->
+            <button type="button" onclick="selectMode('VD')" data-mode="VD"
+              class="mode-btn text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-white transition flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">MỨC ĐỘ 3 (20%)</span>
+                <span class="text-xs font-semibold text-slate-500">Tình huống Đ/S + TL 1,5đ</span>
+              </div>
+              <div>
+                <div class="font-bold text-slate-900 text-base">Luyện tập: Vận dụng thực tiễn</div>
+                <p class="text-xs text-slate-600 mt-1">Chẩn đoán thông số ao nuôi cá rô phi, xử lí nước nhiễm phèn và quản lí ao cá tra thâm canh.</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
+          <div class="text-xs text-slate-500 flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full" id="sheetStatusDot"></span>
+            <span id="sheetStatusText">Trạng thái Google Sheet: Chưa cấu hình URL</span>
+          </div>
+          <button type="button" onclick="startQuiz()"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-base shadow-lg shadow-teal-600/25 active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <span>🚀 Bắt đầu làm bài</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: LÀM BÀI KIỂM TRA -->
+    <section id="screenQuiz" class="hidden space-y-6">
+      <!-- Bảng điều hướng nhanh câu hỏi -->
+      <div class="glass-card rounded-2xl p-4 shadow-sm border border-teal-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Bảng theo dõi câu hỏi</span>
+          <div class="flex items-center gap-3 text-xs text-slate-500">
+            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-teal-600 inline-block"></i> Đã trả lời</span>
+            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-slate-200 inline-block"></i> Chưa làm</span>
+          </div>
+        </div>
+        <div id="questionNavGrid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Container hiển thị các phần câu hỏi -->
+      <div id="quizContainer" class="space-y-8"></div>
+
+      <!-- Thanh nộp bài cuối trang -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-md border border-teal-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-slate-600 text-center sm:text-left">
+          <p class="font-semibold text-slate-800">Kiểm tra kĩ các câu trước khi nộp bài nhé!</p>
+          <p class="text-xs text-slate-500 mt-0.5">Sau khi nộp bài, hệ thống sẽ chấm điểm Phần I & II, mở bảng tự chấm Rubric Phần III và hiển thị lời giải chi tiết.</p>
+        </div>
+        <button type="button" onclick="openConfirmSubmitModal()"
+          class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white font-bold text-base shadow-lg shadow-cyan-600/25 active:scale-[0.99] transition shrink-0">
+          ✅ Nộp bài & Xem lời giải
+        </button>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: KẾT QUẢ, TỰ CHẤM RUBRIC PHẦN III, LỜI GIẢI & GỬI GOOGLE SHEET -->
+    <section id="screenResult" class="hidden animate-pop space-y-6">
+      <!-- Bảng tổng kết điểm -->
+      <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-teal-900 to-cyan-900 text-white p-6 sm:p-8 shadow-xl">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <span class="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-200 text-xs font-bold uppercase tracking-wider">
+              Hoàn thành bài ôn tập
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold" id="resStudentName">Học sinh</h2>
+            <p class="text-sm text-teal-200" id="resMetaInfo">Lớp • Chế độ • Thời gian làm bài</p>
+            <div class="pt-1">
+              <span id="resRankBadge" class="inline-block px-3.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm">
+                Xếp loại: Tốt
+              </span>
+            </div>
+          </div>
+
+          <!-- Thẻ điểm số -->
+          <div class="w-full md:w-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-2 gap-3 shrink-0">
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5 text-center">
+              <div class="text-xs text-teal-200">Phần I (TN)</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-white mt-0.5" id="resScoreP1">0,00</div>
+              <div class="text-[11px] text-teal-300" id="resMaxP1">/ 3,00 đ</div>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5 text-center">
+              <div class="text-xs text-teal-200">Phần II (Đ/S)</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-white mt-0.5" id="resScoreP2">0,00</div>
+              <div class="text-[11px] text-teal-300" id="resMaxP2">/ 4,00 đ</div>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5 text-center">
+              <div class="text-xs text-teal-200">Phần III (TL)</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5" id="resScoreP3">0,00</div>
+              <div class="text-[11px] text-teal-300" id="resMaxP3">/ 3,00 đ</div>
+            </div>
+            <div class="bg-emerald-500/25 border border-emerald-300/40 rounded-2xl p-3.5 text-center">
+              <div class="text-xs text-emerald-100 font-semibold">TỔNG ĐIỂM</div>
+              <div class="text-2xl sm:text-3xl font-black text-emerald-300 mt-0.5" id="resTotalScore">0,00</div>
+              <div class="text-[11px] text-emerald-200" id="resMaxTotal">/ 10,0 đ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khu vực gửi kết quả Google Sheet -->
+        <div class="mt-6 pt-5 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-teal-100">
+            <span class="font-semibold text-white">Gửi kết quả cho Giáo viên:</span> Hệ thống sẽ ghi nhận Họ tên, Lớp, Điểm từng phần, Tổng điểm và Thời gian làm bài vào Google Sheet.
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button id="btnSendSheet" type="button" onclick="sendResultToGoogleSheet()"
+              class="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+              <span>📤 Gửi kết quả về Google Sheet</span>
+            </button>
+            <button type="button" onclick="resetToStart()"
+              class="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition">
+              🔄 Làm lại
+            </button>
+          </div>
+        </div>
+        <div id="sendSheetFeedback" class="hidden mt-3 text-xs sm:text-sm px-4 py-2.5 rounded-xl font-medium"></div>
+      </div>
+
+      <!-- Chi tiết xem lại bài làm & Lời giải -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-800">📖 Chi tiết bài làm, Lời giải & Cảnh báo lỗi dễ sai</h3>
+          <div class="flex gap-2">
+            <button type="button" onclick="filterReview('ALL')" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white">Tất cả</button>
+            <button type="button" onclick="filterReview('WRONG')" class="rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200">Câu chưa đúng</button>
+          </div>
+        </div>
+        <div id="reviewContainer" class="space-y-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white/80 border-t border-teal-100 py-4 px-4 text-center text-xs text-slate-500">
+    Ứng dụng ôn tập <strong>CN12 ÔN TẬP HK I</strong> • Môn Công nghệ 12 (Lâm nghiệp – Thủy sản) • Sách Kết nối tri thức với cuộc sống.
+  </footer>
+
+  <!-- MODAL XÁC NHẬN NỘP BÀI (THAY THẾ HOÀN TOÀN confirm()) -->
+  <div id="modalConfirmSubmit" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-pop space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl mx-auto">
+        📋
+      </div>
+      <h3 class="text-lg font-extrabold text-center text-slate-900">Xác nhận nộp bài?</h3>
+      <p id="confirmSubmitDesc" class="text-sm text-slate-600 text-center leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button type="button" onclick="closeConfirmSubmitModal()"
+          class="py-3 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+          Quay lại làm tiếp
+        </button>
+        <button type="button" onclick="submitQuiz(false)"
+          class="py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition">
+          Nộp bài ngay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH GOOGLE SHEET & HƯỚNG DẪN APPS SCRIPT -->
+  <div id="modalConfigSheet" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-slate-100 my-auto max-h-[92vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📊</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Cấu hình kết nối Google Sheet</h3>
+        </div>
+        <button type="button" onclick="closeConfigModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+
+      <!-- Ô nhập URL Web App -->
+      <div class="space-y-2">
+        <label for="inputScriptUrl" class="block text-sm font-bold text-slate-800">
+          Dán URL Web App của Google Apps Script tại đây:
+        </label>
+        <input id="inputScriptUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none text-xs sm:text-sm font-mono" />
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="saveScriptUrl()"
+            class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm transition">
+            💾 Lưu cấu hình
+          </button>
+          <button type="button" onclick="clearScriptUrl()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition">
+            Xóa URL
+          </button>
+        </div>
+        <p id="configSaveMsg" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg"></p>
+      </div>
+
+      <!-- Hướng dẫn 4 bước cho Giáo viên -->
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3 text-xs sm:text-sm text-slate-700">
+        <h4 class="font-bold text-slate-900 text-sm">📌 Hướng dẫn 4 bước tạo Google Sheet nhận điểm tự động:</h4>
+        <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+          <li>Tạo một trang tính <strong>Google Sheet</strong> mới trên Google Drive của bạn (đặt tên sheet đầu tiên là <code class="bg-white px-1.5 py-0.5 rounded border">KetQua</code> hoặc để mặc định).</li>
+          <li>Trên thanh menu Google Sheet, chọn <strong>Tiện ích mở rộng (Extensions) &rarr; Apps Script</strong>.</li>
+          <li>Xóa toàn bộ mã mặc định trong trình soạn thảo, dán đoạn mã bên dưới vào và nhấn <strong>Lưu (Ctrl + S)</strong>.</li>
+          <li>Nhấn <strong>Triển khai (Deploy) &rarr; Tùy chọn triển khai mới (New deployment)</strong> &rarr; Chọn loại <strong>Ứng dụng web (Web app)</strong> &rarr; Mục <em>Người có quyền truy cập (Who has access)</em> chọn <strong>Bất kỳ ai (Anyone)</strong> &rarr; Nhấn <strong>Triển khai</strong>, cấp quyền và sao chép URL kết thúc bằng <code class="bg-white px-1 rounded border">/exec</code> dán vào ô phía trên.</li>
+        </ol>
+
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-bold text-slate-800 text-xs">Mã nguồn Google Apps Script chuẩn:</span>
+            <button type="button" onclick="copyAppsScriptCode()"
+              class="px-3 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white font-semibold text-xs transition">
+              📋 Sao chép mã
+            </button>
+          </div>
+          <textarea id="appsScriptCodeBox" readonly rows="10"
+            class="w-full p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] leading-relaxed outline-none">function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "Thời gian nộp", "Họ và tên", "Lớp", "Chế độ ôn tập",
+        "Điểm Phần I", "Điểm Phần II", "Điểm Phần III", "Tổng điểm", "Thời gian làm bài"
+      ]);
+      sheet.getRange(1, 1, 1, 9).setFontWeight("bold").setBackground("#d1fae5");
+    }
+    var data = JSON.parse(e.postData.contents);
+    sheet.appendRow([
+      data.timestamp || new Date().toLocaleString("vi-VN"),
+      data.hoTen || "",
+      data.lop || "",
+      data.cheDo || "",
+      data.diemPhan1 || 0,
+      data.diemPhan2 || 0,
+      data.diemPhan3 || 0,
+      data.tongDiem || 0,
+      data.thoiGianLamBai || ""
+    ]);
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "success" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</textarea>
+          <p id="copyCodeMsg" class="hidden text-xs font-semibold text-cyan-700 mt-1">✔ Đã sao chép mã Apps Script vào bộ nhớ tạm!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DỮ LIỆU NGÂN HÀNG CÂU HỎI & LOGIC ỨNG DỤNG -->
+  <script>
+    // =========================================================================
+    // 1. ÂM THANH PHẢN HỒI BẰNG WEB AUDIO API (KHÔNG CẦN FILE MP3 BÊN NGOÀI)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.07);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'start') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(554.37, now + 0.09);
+          osc.frequency.setValueAtTime(659.25, now + 0.18);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'submit') {
+          // Hợp âm chúc mừng hoàn thành
+          const freqs = [523.25, 659.25, 783.99, 1046.5];
+          freqs.forEach((f, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + idx * 0.08);
+            g.gain.setValueAtTime(0.09, now + idx * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.45);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.08);
+            o.stop(now + idx * 0.08 + 0.45);
+          });
+        } else if (type === 'warn') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(190, now + 0.18);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) {
+        // Bỏ qua nếu trình duyệt chặn tự động phát âm thanh
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? 'Âm thanh' : 'Đã tắt';
+      if (soundEnabled) playTone('click');
+    }
+
+    // =========================================================================
+    // 2. SƠ ĐỒ MINH HỌA SVG TRỰC QUAN CHO CÁC CÂU HỎI TRỌNG TÂM
+    // =========================================================================
+    const SVG_DIAGRAMS = {
+      coastalForest: `
+        <div class="my-3 p-3 bg-emerald-50/80 border border-emerald-200 rounded-2xl">
+          <div class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider mb-2">Minh họa: Hệ thống rừng phòng hộ ven biển</div>
+          <svg viewBox="0 0 520 120" class="w-full max-w-lg mx-auto h-auto rounded-xl bg-gradient-to-b from-sky-100 to-amber-50">
+            <!-- Biển & Sóng -->
+            <path d="M0 78 Q 30 68, 60 78 T 120 78 T 180 78 L 180 120 L 0 120 Z" fill="#0284c7" opacity="0.85"/>
+            <path d="M15 70 Q 45 60, 75 70 T 135 70" fill="none" stroke="#bae6fd" stroke-width="2.5"/>
+            <text x="55" y="102" fill="white" font-size="11" font-weight="bold">Biển (Sóng, Gió, Mặn)</text>
+            <!-- Mũi tên tác động -->
+            <path d="M145 52 L 195 52" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <polygon points="195,48 204,52 195,56" fill="#dc2626"/>
+            <!-- Đai rừng phòng hộ ven biển -->
+            <rect x="180" y="78" width="160" height="42" fill="#fde68a"/>
+            <g fill="#15803d">
+              <polygon points="220,30 202,65 238,65"/>
+              <polygon points="220,45 198,78 242,78"/>
+              <polygon points="260,25 240,63 280,63"/>
+              <polygon points="260,42 236,78 284,78"/>
+              <polygon points="300,32 282,65 318,65"/>
+              <polygon points="300,46 278,78 322,78"/>
+            </g>
+            <text x="200" y="103" fill="#065f46" font-size="11" font-weight="bold">Đai rừng phòng hộ ven biển</text>
+            <!-- Đồng ruộng & Khu dân cư -->
+            <rect x="340" y="78" width="180" height="42" fill="#bbf7d0"/>
+            <rect x="395" y="54" width="32" height="24" fill="#f97316"/>
+            <polygon points="391,54 411,40 431,54" fill="#9a3412"/>
+            <text x="362" y="103" fill="#14532d" font-size="11" font-weight="bold">Đồng ruộng & Khu dân cư</text>
+          </svg>
+        </div>
+      `,
+      waterTreatment4Steps: `
+        <div class="my-3 p-3 bg-cyan-50/80 border border-cyan-200 rounded-2xl">
+          <div class="text-[11px] font-bold text-cyan-900 uppercase tracking-wider mb-2">Sơ đồ: Quy trình 4 bước cơ bản xử lí nước trước khi nuôi (Hình 12.2 SGK)</div>
+          <svg viewBox="0 0 640 95" class="w-full h-auto">
+            <!-- Bước 1 -->
+            <rect x="4" y="15" width="136" height="65" rx="12" fill="#0e7490"/>
+            <text x="72" y="38" text-anchor="middle" fill="#cffafe" font-size="10" font-weight="bold">BƯỚC 1</text>
+            <text x="72" y="56" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Lắng lọc</text>
+            <text x="72" y="70" text-anchor="middle" fill="#e0f2fe" font-size="9">Loại rác, tạp chất</text>
+            <path d="M144 47 L 164 47" stroke="#0284c7" stroke-width="2.5"/>
+            <polygon points="164,43 172,47 164,51" fill="#0284c7"/>
+            <!-- Bước 2 -->
+            <rect x="174" y="15" width="136" height="65" rx="12" fill="#0369a1"/>
+            <text x="242" y="38" text-anchor="middle" fill="#bae6fd" font-size="10" font-weight="bold">BƯỚC 2</text>
+            <text x="242" y="56" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Diệt tạp, khử khuẩn</text>
+            <text x="242" y="70" text-anchor="middle" fill="#e0f2fe" font-size="9">Diệt mầm bệnh</text>
+            <path d="M314 47 L 334 47" stroke="#0284c7" stroke-width="2.5"/>
+            <polygon points="334,43 342,47 334,51" fill="#0284c7"/>
+            <!-- Bước 3 -->
+            <rect x="344" y="15" width="136" height="65" rx="12" fill="#0f766e"/>
+            <text x="412" y="38" text-anchor="middle" fill="#ccfbf1" font-size="10" font-weight="bold">BƯỚC 3</text>
+            <text x="412" y="56" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Khử hóa chất</text>
+            <text x="412" y="70" text-anchor="middle" fill="#ccfbf1" font-size="9">Loại dư lượng hóa chất</text>
+            <path d="M484 47 L 504 47" stroke="#0284c7" stroke-width="2.5"/>
+            <polygon points="504,43 512,47 504,51" fill="#0284c7"/>
+            <!-- Bước 4 -->
+            <rect x="514" y="15" width="122" height="65" rx="12" fill="#15803d"/>
+            <text x="575" y="38" text-anchor="middle" fill="#dcfce7" font-size="10" font-weight="bold">BƯỚC 4</text>
+            <text x="575" y="56" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Bón phân gây màu</text>
+            <text x="575" y="70" text-anchor="middle" fill="#dcfce7" font-size="9">Tạo màu xanh nhạt</text>
+          </svg>
+        </div>
+      `,
+      tilapiaPondChart: `
+        <div class="my-3 p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
+          <div class="text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-2.5">Bảng đối chiếu thông số quan trắc ao cá rô phi thâm canh</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-slate-500">Nhiệt độ nước</div>
+              <div class="font-extrabold text-emerald-800 text-sm">28°C</div>
+              <div class="text-[10px] text-emerald-700">Chuẩn: 25–30°C</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-slate-500">Độ pH</div>
+              <div class="font-extrabold text-emerald-800 text-sm">7,5</div>
+              <div class="text-[10px] text-emerald-700">Chuẩn: 6,5–8,5</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-slate-500">Độ trong</div>
+              <div class="font-extrabold text-amber-800 text-sm">15 cm</div>
+              <div class="text-[10px] text-amber-700">Chuẩn cá: 20–30 cm</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="text-slate-500">Oxygen hòa tan (DO)</div>
+              <div class="font-extrabold text-rose-700 text-sm">2,2 mg/L ⚠️</div>
+              <div class="text-[10px] text-rose-600">Chuẩn cá: 4–5 mg/L</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="text-slate-500">Khí độc NH₃</div>
+              <div class="font-extrabold text-rose-700 text-sm">0,8 mg/L ⚠️</div>
+              <div class="text-[10px] text-rose-600">Ngưỡng: &lt; 0,5 mg/L</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="text-slate-500">Màu nước & mặt ao</div>
+              <div class="font-extrabold text-rose-700 text-sm">Xanh rêu đậm</div>
+              <div class="text-[10px] text-rose-600">Tảo lam nổi váng</div>
+            </div>
+          </div>
+        </div>
+      `,
+      nitrogenCycle: `
+        <div class="my-3 p-3 bg-teal-50/80 border border-teal-200 rounded-2xl">
+          <div class="text-[11px] font-bold text-teal-900 uppercase tracking-wider mb-2">Sơ đồ: Quá trình chuyển hóa Nitrogen nhờ vi sinh vật (Hình 12.4 SGK)</div>
+          <svg viewBox="0 0 640 115" class="w-full h-auto">
+            <!-- Ammonia -->
+            <rect x="6" y="20" width="150" height="72" rx="12" fill="#be123c"/>
+            <text x="81" y="44" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Ammonia (NH₃)</text>
+            <text x="81" y="62" text-anchor="middle" fill="#ffe4e6" font-size="10">Gây độc cho cá</text>
+            <text x="81" y="78" text-anchor="middle" fill="#fecdd3" font-size="9">(Từ thức ăn thừa, chất thải)</text>
+
+            <!-- Mũi tên 1 -->
+            <path d="M160 56 L 236 56" stroke="#0f766e" stroke-width="2.5"/>
+            <polygon points="236,52 244,56 236,60" fill="#0f766e"/>
+            <text x="200" y="38" text-anchor="middle" fill="#0f766e" font-size="9.5" font-weight="bold">Vi khuẩn</text>
+            <text x="200" y="50" text-anchor="middle" fill="#0f766e" font-size="9.5" font-style="italic" font-weight="bold">Nitrosomonas</text>
+
+            <!-- Nitrite -->
+            <rect x="246" y="20" width="146" height="72" rx="12" fill="#d97706"/>
+            <text x="319" y="44" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Nitrite (NO₂⁻)</text>
+            <text x="319" y="62" text-anchor="middle" fill="#fef3c7" font-size="10">Gây độc cho cá</text>
+            <text x="319" y="78" text-anchor="middle" fill="#fde68a" font-size="9">(Sản phẩm trung gian)</text>
+
+            <!-- Mũi tên 2 -->
+            <path d="M396 56 L 472 56" stroke="#0f766e" stroke-width="2.5"/>
+            <polygon points="472,52 480,56 472,60" fill="#0f766e"/>
+            <text x="436" y="38" text-anchor="middle" fill="#0f766e" font-size="9.5" font-weight="bold">Vi khuẩn</text>
+            <text x="436" y="50" text-anchor="middle" fill="#0f766e" font-size="9.5" font-style="italic" font-weight="bold">Nitrobacter</text>
+
+            <!-- Nitrate -->
+            <rect x="482" y="20" width="152" height="72" rx="12" fill="#15803d"/>
+            <text x="558" y="44" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Nitrate (NO₃⁻)</text>
+            <text x="558" y="62" text-anchor="middle" fill="#dcfce7" font-size="10">Không độc (&lt; 50 mg/L)</text>
+            <text x="558" y="78" text-anchor="middle" fill="#bbf7d0" font-size="9">Thực vật hấp thụ / thay nước</text>
+          </svg>
+        </div>
+      `
+    };
+
+    // =========================================================================
+    // 3. NGÂN HÀNG CÂU HỎI ĐẦY ĐỦ THEO ĐỀ MẪU & BẢN ĐẶC TẢ
+    // =========================================================================
+    const QUESTION_BANK = {
+      // PHẦN I: 12 CÂU TRẮC NGHIỆM NHIỀU LỰA CHỌN (3,0 ĐIỂM)
+      part1: [
+        {
+          id: 'P1_C1',
+          num: 1,
+          level: 'NB',
+          chapter: 'Chương I • Bài 1',
+          question: 'Việc bảo vệ và phát triển rừng phòng hộ ven biển có vai trò chủ yếu nào sau đây?',
+          diagram: 'coastalForest',
+          options: {
+            A: 'Bảo tồn nguyên vẹn các nguồn gene động vật, thực vật rừng quý hiếm.',
+            B: 'Chắn sóng, chắn gió, chống cát bay và chống sự xâm nhập của nước mặn.',
+            C: 'Điều tiết nguồn nước cho các dòng chảy, hồ chứa thủy điện ở thượng nguồn.',
+            D: 'Cung cấp nguồn gỗ lớn phục vụ ngành công nghiệp chế biến xuất khẩu.'
+          },
+          answer: 'B',
+          explanation: 'Theo Bài 1 (mục I.2) và Bài 3 (mục I.1), rừng phòng hộ ven biển có vai trò chắn sóng, chắn gió, chống cát bay và chống sự xâm nhập của nước mặn, bảo vệ đồng ruộng và khu dân cư ven biển. Điều tiết nguồn nước thượng nguồn là vai trò của rừng phòng hộ đầu nguồn; cung cấp gỗ lớn thuộc rừng sản xuất.',
+          commonMistake: 'Nhầm lẫn chức năng giữa rừng phòng hộ ven biển với rừng phòng hộ đầu nguồn (điều tiết nguồn nước, chống xói mòn) hoặc rừng sản xuất (cung cấp gỗ).'
+        },
+        {
+          id: 'P1_C2',
+          num: 2,
+          level: 'NB',
+          chapter: 'Chương I • Bài 2',
+          question: 'Theo Luật Lâm nghiệp, hoạt động nào sau đây thuộc nhóm hoạt động phát triển rừng?',
+          options: {
+            A: 'Khai thác lâm sản, nghiên cứu khoa học và kinh doanh du lịch sinh thái.',
+            B: 'Phòng cháy, chữa cháy rừng và phòng, trừ các loài sinh vật gây hại rừng.',
+            C: 'Giao rừng, cho thuê rừng, chuyển mục đích sử dụng rừng và thu hồi rừng.',
+            D: 'Trồng rừng mới, trồng lại rừng, chăm sóc nuôi dưỡng rừng và trồng cây phân tán.'
+          },
+          answer: 'D',
+          explanation: 'Theo Bài 2 (mục I.3), phát triển rừng bao gồm phát triển giống cây lâm nghiệp, duy trì diện tích và cấu trúc rừng, thực hiện các biện pháp lâm sinh (trồng rừng mới, trồng lại rừng, chăm sóc, nuôi dưỡng rừng trồng...), trồng cây phân tán và xây dựng kết cấu hạ tầng lâm nghiệp. Phương án A thuộc sử dụng rừng; B thuộc bảo vệ rừng; C thuộc quản lí rừng.',
+          commonMistake: 'Dễ xếp nhầm "giao rừng, cho thuê rừng, chuyển mục đích sử dụng rừng, thu hồi rừng" vào phát triển rừng thay vì quản lí rừng.'
+        },
+        {
+          id: 'P1_C3',
+          num: 3,
+          level: 'NB',
+          chapter: 'Chương II • Bài 4',
+          question: 'Giai đoạn nào trong quá trình sinh trưởng, phát triển của cây rừng có khả năng ra hoa, đậu quả mạnh nhất và các tính trạng về năng suất, chất lượng lâm sản ổn định?',
+          options: {
+            A: 'Giai đoạn thành thục.',
+            B: 'Giai đoạn gần thành thục.',
+            C: 'Giai đoạn già cỗi.',
+            D: 'Giai đoạn non.'
+          },
+          answer: 'A',
+          explanation: 'Theo Bài 4 (mục II.3), giai đoạn thành thục (từ 5 đến 10 năm kể từ khi cây ra hoa lần thứ nhất) có tán cây đã định hình, các tính trạng về năng suất và chất lượng lâm sản tương đối ổn định, khả năng ra hoa, đậu quả mạnh nhất.',
+          commonMistake: 'Nhầm với giai đoạn gần thành thục (từ 3 đến 5 năm sau khi ra hoa lần đầu, năng suất và chất lượng lâm sản chưa ổn định).'
+        },
+        {
+          id: 'P1_C4',
+          num: 4,
+          level: 'NB',
+          chapter: 'Chương III • Bài 7',
+          question: 'Phương thức khai thác rừng được thực hiện bằng cách chặt toàn bộ cây rừng ở một khu vực nhất định trong một mùa khai thác (dưới 1 năm) được gọi là',
+          options: {
+            A: 'khai thác tỉa thưa.',
+            B: 'khai thác chọn.',
+            C: 'khai thác trắng.',
+            D: 'khai thác dần.'
+          },
+          answer: 'C',
+          explanation: 'Theo Bài 7 (mục II.1), khai thác trắng là hình thức chặt toàn bộ cây rừng ở một khu vực nhất định trong một mùa khai thác (dưới 1 năm) và phục hồi rừng bằng cách trồng rừng.',
+          commonMistake: 'Nhầm khai thác trắng (1 mùa khai thác dưới 1 năm) với khai thác dần (nhiều mùa khai thác, từ 3 đến 4 mùa).'
+        },
+        {
+          id: 'P1_C5',
+          num: 5,
+          level: 'NB',
+          chapter: 'Chương IV • Bài 8',
+          question: 'Vai trò nào sau đây của ngành thủy sản có ý nghĩa trực tiếp đối với an ninh quốc phòng của nước ta?',
+          options: {
+            A: 'Cung cấp nguyên liệu dồi dào cho ngành công nghiệp chế biến xuất khẩu.',
+            B: 'Tạo công ăn việc làm, nâng cao thu nhập và ổn định đời sống cho ngư dân.',
+            C: 'Cung cấp nguồn thực phẩm giàu protein và khoáng chất thiết yếu cho con người.',
+            D: 'Hoạt động khai thác thủy sản xa bờ góp phần khẳng định chủ quyền biển đảo của Tổ quốc.'
+          },
+          answer: 'D',
+          explanation: 'Theo Bài 8 (mục I), hoạt động khai thác thủy sản xa bờ của ngư dân trên vùng biển thuộc chủ quyền Việt Nam cùng việc phối hợp cứu hộ, cứu nạn giúp khẳng định chủ quyền biển đảo và bảo đảm an ninh quốc phòng.',
+          commonMistake: 'Chọn nhầm ý tạo việc làm cho ngư dân (thuộc vai trò kinh tế – xã hội) thay vì ý khẳng định chủ quyền biển đảo.'
+        },
+        {
+          id: 'P1_C6',
+          num: 6,
+          level: 'NB',
+          chapter: 'Chương IV • Bài 9',
+          question: 'Căn cứ vào đặc điểm cấu tạo, các loài như nghêu, sò huyết, trai, hến, mực thuộc nhóm thủy sản nào sau đây?',
+          options: {
+            A: 'Nhóm cá nước mặn, lợ.',
+            B: 'Nhóm động vật thân mềm.',
+            C: 'Nhóm bò sát và lưỡng cư.',
+            D: 'Nhóm động vật giáp xác.'
+          },
+          answer: 'B',
+          explanation: 'Theo Bài 9 (mục I.2a), nghêu, sò huyết, trai, hến, mực có cơ thể mềm, có thể có vỏ đá vôi che chở và nâng đỡ, thuộc nhóm động vật thân mềm (nhuyễn thể).',
+          commonMistake: 'Nhầm mực hoặc nghêu, sò sang nhóm động vật giáp xác (tôm, cua) hoặc nhóm cá.'
+        },
+        {
+          id: 'P1_C7',
+          num: 7,
+          level: 'NB',
+          chapter: 'Chương IV • Bài 9',
+          question: 'Phương thức nuôi trồng thủy sản dựa hoàn toàn vào nguồn thức ăn và con giống trong tự nhiên, ít đầu tư cơ sở vật chất và mật độ nuôi thấp là',
+          options: {
+            A: 'nuôi trồng thủy sản tuần hoàn (RAS).',
+            B: 'nuôi trồng thủy sản thâm canh.',
+            C: 'nuôi trồng thủy sản quảng canh.',
+            D: 'nuôi trồng thủy sản bán thâm canh.'
+          },
+          answer: 'C',
+          explanation: 'Theo Bài 9 (mục II.1), nuôi trồng thủy sản quảng canh dựa hoàn toàn vào nguồn thức ăn và con giống trong tự nhiên, diện tích ao/đầm lớn, ít đầu tư cơ sở vật chất, mật độ nuôi thấp.',
+          commonMistake: 'Nhầm quảng canh (100% tự nhiên) với bán thâm canh (kết hợp thức ăn tự nhiên và nhân tạo).'
+        },
+        {
+          id: 'P1_C8',
+          num: 8,
+          level: 'NB',
+          chapter: 'Chương V • Bài 10',
+          question: 'Trong nuôi trồng thủy sản, màu nước nuôi phù hợp nhất cho các loài thủy sản nước ngọt là',
+          options: {
+            A: 'màu xanh nhạt (xanh nõn chuối) do sự phát triển của tảo lục.',
+            B: 'màu vàng nâu (màu nước trà) do sự phát triển của tảo khuê.',
+            C: 'màu vàng cam hoặc màu đỏ gạch do nước nhiễm phèn và phù sa.',
+            D: 'màu xanh rêu đậm do sự phát triển quá mức của tảo lam.'
+          },
+          answer: 'A',
+          explanation: 'Theo Bài 10 (mục I.1b), màu nước phù hợp nhất cho thủy sản nước ngọt là màu xanh nhạt (xanh nõn chuối) do sự phát triển của tảo lục (Chlorophyta). Màu vàng nâu (màu nước trà) phù hợp cho thủy sản nước lợ, mặn.',
+          commonMistake: 'Đảo ngược màu nước chuẩn của thủy sản nước ngọt (xanh nhạt – tảo lục) với thủy sản nước lợ, mặn (vàng nâu – tảo khuê).'
+        },
+        {
+          id: 'P1_C9',
+          num: 9,
+          level: 'NB',
+          chapter: 'Chương V • Bài 10',
+          question: 'Theo quy chuẩn kĩ thuật quốc gia về nuôi trồng thủy sản ở Việt Nam, nguồn nước ngọt có độ mặn là',
+          options: {
+            A: 'từ 5‰ đến 15‰.',
+            B: 'nhỏ hơn 10‰.',
+            C: 'nhỏ hơn 5‰.',
+            D: 'từ 5‰ đến 30‰.'
+          },
+          answer: 'C',
+          explanation: 'Theo QCVN 01-80:2011/BNNPTNT (Bài 10, mục II.1), nguồn nước ngọt có độ mặn nhỏ hơn 5‰ (< 5‰); nguồn nước biển ven bờ có độ mặn ≥ 5‰.',
+          commonMistake: 'Nhầm ngưỡng độ mặn nước ngọt là < 10‰ hoặc nhầm dấu < thành ≤.'
+        },
+        {
+          id: 'P1_C10',
+          num: 10,
+          level: 'NB',
+          chapter: 'Chương V • Bài 12',
+          question: 'Trong quy trình 4 bước cơ bản xử lí nguồn nước trước khi nuôi thủy sản, bước thực hiện ngay sau khi diệt tạp, khử khuẩn là',
+          diagram: 'waterTreatment4Steps',
+          options: {
+            A: 'thả con giống.',
+            B: 'bón phân gây màu.',
+            C: 'lắng lọc.',
+            D: 'khử hóa chất.'
+          },
+          answer: 'D',
+          explanation: 'Quy trình 4 bước xử lí nước trước khi nuôi (Hình 12.2): Bước 1. Lắng lọc → Bước 2. Diệt tạp, khử khuẩn → Bước 3. Khử hóa chất → Bước 4. Bón phân gây màu. Do đó, ngay sau diệt tạp, khử khuẩn là khử hóa chất.',
+          commonMistake: 'Bỏ qua bước khử hóa chất và chọn thẳng bón phân gây màu.'
+        },
+        {
+          id: 'P1_C11',
+          num: 11,
+          level: 'TH',
+          chapter: 'Chương IV • Bài 8',
+          question: 'Vì sao một trong những xu hướng phát triển thủy sản bền vững ở Việt Nam và thế giới hiện nay là tăng tỉ lệ sản lượng nuôi, giảm tỉ lệ sản lượng khai thác?',
+          options: {
+            A: 'Vì sản phẩm từ khai thác thủy sản tự nhiên không đáp ứng được tiêu chuẩn xuất khẩu sang các nước phát triển.',
+            B: 'Vì nhiều ngư trường tự nhiên đang bị khai thác quá mức, dễ gây cạn kiệt nguồn lợi và mất cân bằng sinh thái.',
+            C: 'Vì chi phí đầu tư cho nuôi trồng thủy sản luôn thấp hơn nhiều so với khai thác thủy sản tự nhiên.',
+            D: 'Vì diện tích vùng biển thuộc chủ quyền của các quốc gia ngày càng bị thu hẹp do biến đổi khí hậu.'
+          },
+          answer: 'B',
+          explanation: 'Theo Bài 8 (mục II.2b), khoảng 48% ngư trường đang bị khai thác quá mức (FAO, 2021), gây nguy cơ suy giảm/cạn kiệt nguồn lợi và mất cân bằng sinh thái. Vì vậy cần tăng tỉ lệ nuôi và giảm tỉ lệ khai thác để phát triển bền vững.',
+          commonMistake: 'Chọn phương án C vì lầm tưởng chi phí nuôi trồng luôn thấp hơn khai thác tự nhiên.'
+        },
+        {
+          id: 'P1_C12',
+          num: 12,
+          level: 'TH',
+          chapter: 'Chương V • Bài 11',
+          question: 'Khi kiểm tra ao nuôi cá, nếu phát hiện cá bơi nổi đầu nhiều trên mặt nước vào sáng sớm, nguyên nhân chủ yếu và biện pháp xử lí kịp thời là gì?',
+          options: {
+            A: 'Hàm lượng oxygen hòa tan trong nước thấp; cần bật ngay máy quạt nước hoặc sục khí để bổ sung oxygen.',
+            B: 'Độ mặn trong ao tăng quá cao; cần bón thêm vôi bột và ngừng cho cá ăn trong 3 ngày liên tiếp.',
+            C: 'Nhiệt độ nước ao giảm đột ngột; cần che lưới đen toàn bộ mặt ao và tháo cạn bớt nước tầng đáy.',
+            D: 'Hàm lượng nitrate trong nước vượt ngưỡng; cần bón phân vô cơ để kích thích tảo đáy phát triển.'
+          },
+          answer: 'A',
+          explanation: 'Theo Bài 11 (mục II.2b), cá bơi nổi đầu nhiều trên mặt nước vào sáng sớm là dấu hiệu điển hình của thiếu hụt oxygen hòa tan (DO thấp). Biện pháp xử lí kịp thời là bật máy quạt nước hoặc sục khí để bổ sung oxygen.',
+          commonMistake: 'Nhầm dấu hiệu thiếu oxygen hòa tan với tăng độ mặn hoặc vượt ngưỡng nitrate.'
+        }
+      ],
+
+      // PHẦN II: 4 CÂU TRẮC NGHIỆM ĐÚNG/SAI (16 Ý – 4,0 ĐIỂM)
+      part2: [
+        {
+          id: 'P2_C1',
+          num: 1,
+          chapter: 'Chương I, II, III • Bài 1, 2, 3, 7',
+          stem: 'Một địa phương miền núi có diện tích rừng tự nhiên và rừng trồng lớn nhưng thời gian gần đây xảy ra tình trạng một số hộ dân tự ý chặt phá rừng phòng hộ đầu nguồn để lấy đất trồng cây công nghiệp ngắn ngày và chăn thả gia súc tự do.',
+          items: [
+            {
+              key: 'a',
+              level: 'NB',
+              text: 'Hành vi chặt phá rừng phòng hộ đầu nguồn để trồng cây công nghiệp và chăn thả gia súc tự do là những nguyên nhân chủ yếu làm suy thoái tài nguyên rừng.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bài 2 (mục II.1), phá rừng trồng cây công nghiệp/cây đặc sản và chăn thả gia súc là những nguyên nhân chủ yếu làm suy thoái tài nguyên rừng.'
+            },
+            {
+              key: 'b',
+              level: 'NB',
+              text: 'Rừng phòng hộ đầu nguồn có vai trò điều hòa dòng chảy, chống xói mòn rửa trôi, giảm thiểu lũ lụt và giữ ổn định nguồn nước.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bài 1 (mục I.2) và Bài 3 (mục I.1), rừng phòng hộ đầu nguồn có chức năng điều hòa dòng chảy, chống xói mòn rửa trôi, giảm lũ lụt/hạn hán và giữ ổn định nguồn nước.'
+            },
+            {
+              key: 'c',
+              level: 'TH',
+              text: 'Để khắc phục tình trạng suy thoái rừng trên, chính quyền địa phương nên áp dụng phương thức khai thác trắng toàn bộ diện tích rừng đầu nguồn để chuyển sang trồng rừng sản xuất gỗ nhỏ.',
+              answer: false,
+              explanation: 'SAI. Ở nước ta không áp dụng khai thác trắng ở nơi có độ dốc cao, lượng mưa nhiều (Bài 7) và không được chặt trắng rừng phòng hộ đầu nguồn để chuyển sang rừng sản xuất gỗ nhỏ.'
+            },
+            {
+              key: 'd',
+              level: 'TH',
+              text: 'Việc giao rừng, cho thuê rừng đúng quy định của pháp luật kết hợp kiểm soát từng loại rừng theo quy chế pháp lí riêng sẽ nâng cao trách nhiệm của chủ rừng và hạn chế mất rừng.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bài 2 (mục II.2b, c), giao/cho thuê rừng đúng pháp luật và kiểm soát từng loại rừng theo quy chế pháp lí riêng giúp nâng cao trách nhiệm chủ rừng và kiểm soát suy thoái rừng.'
+            }
+          ],
+          commonMistake: 'Học sinh dễ chọn sai ý c vì nhầm lẫn phương thức khai thác trắng áp dụng cho rừng sản xuất vùng bằng phẳng với rừng phòng hộ đầu nguồn miền núi.'
+        },
+        {
+          id: 'P2_C2',
+          num: 2,
+          chapter: 'Chương IV • Bài 8, 9',
+          stem: 'Gia đình anh Nam có diện tích mặt nước 1,5 ha ở vùng ven biển nước lợ. Trước đây gia đình nuôi tôm sú theo phương thức quảng canh nên năng suất thấp. Năm nay anh Nam chuyển sang nuôi tôm thẻ chân trắng thâm canh trong ao lót bạt có hệ thống quạt nước, sục khí và áp dụng tiêu chuẩn VietGAP.',
+          items: [
+            {
+              key: 'a',
+              level: 'NB',
+              text: 'Tôm sú và tôm thẻ chân trắng thuộc nhóm động vật giáp xác, có khả năng thích nghi với môi trường nước lợ, nước mặn.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bài 9 (mục I.2a, c), tôm thuộc nhóm động vật giáp xác và thích nghi với môi trường nước lợ, nước mặn.'
+            },
+            {
+              key: 'b',
+              level: 'NB',
+              text: 'Nuôi thủy sản quảng canh là phương thức nuôi dựa hoàn toàn vào nguồn thức ăn và con giống trong tự nhiên nên vốn vận hành thấp nhưng năng suất không cao.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bài 9 (mục II.1), nuôi quảng canh không tốn chi phí giống và thức ăn nên vốn vận hành thấp, nhưng năng suất và sản lượng thấp.'
+            },
+            {
+              key: 'c',
+              level: 'TH',
+              text: 'Khi chuyển sang nuôi thâm canh mật độ cao, mức độ rủi ro về dịch bệnh và ô nhiễm môi trường của ao nuôi dễ dàng kiểm soát hơn nên hầu như không phát sinh dịch bệnh và ô nhiễm môi trường so với nuôi quảng canh.',
+              answer: false,
+              explanation: 'SAI. Theo Bài 9 (mục II.3) và Bài 10 (mục II.5), nuôi thâm canh mật độ cao phát sinh nhiều chất thải, thức ăn dư thừa nên rủi ro dịch bệnh và ô nhiễm môi trường cao nếu quản lí không chặt chẽ hoặc thiếu kĩ thuật.'
+            },
+            {
+              key: 'd',
+              level: 'TH',
+              text: 'Việc nuôi tôm theo tiêu chuẩn VietGAP giúp kiểm soát tốt các khâu sản xuất, đảm bảo an toàn vệ sinh thực phẩm và đáp ứng yêu cầu xuất khẩu bền vững.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bài 8 (mục II.2d), nuôi theo tiêu chuẩn VietGAP giúp quản lí tốt mọi khâu sản xuất, hạn chế dịch bệnh, đảm bảo vệ sinh môi trường, an toàn thực phẩm và đáp ứng xuất khẩu.'
+            }
+          ],
+          commonMistake: 'Nhầm lẫn giữa khả năng trang bị thiết bị hỗ trợ với việc "không phát sinh dịch bệnh/ô nhiễm" ở nuôi thâm canh mật độ cao.'
+        },
+        {
+          id: 'P2_C3',
+          num: 3,
+          chapter: 'Chương V • Bài 10, 11',
+          stem: 'Khi theo dõi chất lượng nước một ao nuôi cá rô phi thâm canh vào mùa hè nắng nóng, kĩ thuật viên ghi nhận các thông số sau: nhiệt độ nước 28°C, độ trong 15 cm, pH = 7,5, hàm lượng oxygen hòa tan (DO) = 2,2 mg/L, hàm lượng NH₃ = 0,8 mg/L, màu nước chuyển sang xanh rêu đậm và có váng nổi trên mặt.',
+          diagram: 'tilapiaPondChart',
+          items: [
+            {
+              key: 'a',
+              level: 'NB',
+              text: 'Nhiệt độ nước 28°C và pH = 7,5 đều nằm trong khoảng thích hợp cho sự sinh trưởng, phát triển của cá rô phi.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bảng 10.1, khoảng nhiệt độ thích hợp của cá rô phi là 25–30°C (28°C đạt chuẩn) và pH thích hợp là 6,5–8,5 (7,5 đạt chuẩn).'
+            },
+            {
+              key: 'b',
+              level: 'TH',
+              text: 'Hàm lượng oxygen hòa tan (2,2 mg/L) đang cao hơn mức thích hợp của cá nên không cần chạy quạt nước vào ban đêm.',
+              answer: false,
+              explanation: 'SAI. Theo Bài 10 (mục I.2d), hàm lượng oxygen hòa tan thích hợp đối với các loài cá dao động khoảng từ 4 đến 5 mg/L. Mức 2,2 mg/L là thiếu oxygen nghiêm trọng, cần tăng cường quạt nước/sục khí.'
+            },
+            {
+              key: 'c',
+              level: 'TH',
+              text: 'Hàm lượng NH₃ (0,8 mg/L) đã vượt ngưỡng cho phép (< 0,5 mg/L) và màu nước xanh rêu đậm cho thấy tảo lam đang phát triển quá mức.',
+              answer: true,
+              explanation: 'ĐÚNG. Ngưỡng NH₃ cho phép < 0,5 mg/L nên 0,8 mg/L đã vượt ngưỡng; màu xanh rêu đậm kèm váng nổi là biểu hiện tảo lam phát triển quá mức (Bài 10).'
+            },
+            {
+              key: 'd',
+              level: 'VD',
+              text: 'Để xử lí kịp thời tình trạng trên, cần thay bớt một phần nước tầng mặt, tăng cường quạt nước sục khí và bổ sung chế phẩm vi sinh có lợi để phân giải chất hữu cơ, giảm khí độc.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bài 11 (mục II.2b, c, d), thay bớt nước tầng mặt giúp giảm tảo lam nổi váng; quạt nước sục khí tăng DO; chế phẩm vi sinh phân giải chất thải hữu cơ và giảm khí độc NH₃.'
+            }
+          ],
+          commonMistake: 'Học sinh hay đọc nhầm số liệu DO = 2,2 mg/L là cao (chuẩn của cá là 4–5 mg/L) hoặc quên ngưỡng NH₃ < 0,5 mg/L.'
+        },
+        {
+          id: 'P2_C4',
+          num: 4,
+          chapter: 'Chương V • Bài 12',
+          stem: 'Trong nuôi thủy sản công nghiệp mật độ cao, lượng thức ăn dư thừa và chất thải của vật nuôi tích tụ ở đáy ao dễ sinh ra các khí độc như NH₃, NO₂⁻, H₂S. Hiện nay, người nuôi thường ứng dụng công nghệ sinh học bằng cách bổ sung các chế phẩm vi sinh và enzyme vào ao nuôi.',
+          diagram: 'nitrogenCycle',
+          items: [
+            {
+              key: 'a',
+              level: 'NB',
+              text: 'Các chế phẩm chứa vi khuẩn Bacillus subtilis, Lactobacillus acidophilus hoặc enzyme protease, amylase giúp phân giải nhanh thức ăn dư thừa và chất thải hữu cơ.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bài 12 (mục II.1), Bacillus subtilis, Lactobacillus acidophilus và các enzyme protease, amylase, cellulase phân giải nhanh chất thải hữu cơ trong nước nuôi.'
+            },
+            {
+              key: 'b',
+              level: 'TH',
+              text: 'Trong chu trình chuyển hóa nitrogen ở ao nuôi, vi khuẩn Nitrosomonas chuyển hóa trực tiếp ammonia (NH₃) thành nitrate (NO₃⁻) không độc hại mà không qua giai đoạn trung gian.',
+              answer: false,
+              explanation: 'SAI. Theo Hình 12.4 SGK, vi khuẩn Nitrosomonas chuyển hóa ammonia (NH₃) thành nitrite (NO₂⁻ – chất độc), sau đó vi khuẩn Nitrobacter mới chuyển hóa nitrite (NO₂⁻) thành nitrate (NO₃⁻).'
+            },
+            {
+              key: 'c',
+              level: 'TH',
+              text: 'Một số loài vi khuẩn có hoạt tính probiotics như Bacillus spp., Lactobacillus spp. có khả năng đối kháng, ức chế các vi sinh vật gây bệnh trong nước nuôi.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bài 12 (mục II.3), vi khuẩn có hoạt tính probiotics như Bacillus spp., Enterococcus spp., Lactobacillus spp. đối kháng, ức chế vi sinh vật gây bệnh.'
+            },
+            {
+              key: 'd',
+              level: 'VD',
+              text: 'Đối với nước thải sau thu hoạch thủy sản có chứa nhiều chất hữu cơ và tảo, có thể xử lí bằng hệ vi sinh vật có lợi kết hợp sử dụng động vật thân mềm (nghêu, hàu, sò huyết) để làm sạch nước trước khi thải ra môi trường.',
+              answer: true,
+              explanation: 'ĐÚNG. Theo Bài 12 (mục I.2), có thể kết hợp hệ vi sinh vật có lợi phân giải chất hữu cơ và hệ động, thực vật (nghêu, sò huyết, hàu tiêu thụ thực vật phù du và tảo) để làm sạch nước thải.'
+            }
+          ],
+          commonMistake: 'Nhầm lẫn vai trò của Nitrosomonas (NH₃ → NO₂⁻) và Nitrobacter (NO₂⁻ → NO₃⁻) trong chu trình chuyển hóa Nitrogen.'
+        }
+      ],
+
+      // PHẦN III: 3 CÂU TỰ LUẬN (3,0 ĐIỂM) + RUBRIC TỰ CHẤM CHI TIẾT
+      part3: [
+        {
+          id: 'P3_C1',
+          num: 1,
+          level: 'TH',
+          maxScore: 1.0,
+          chapter: 'Chương II • Bài 3, 5',
+          question: 'Khi trồng rừng sản xuất lấy gỗ, vì sao người ta phải tiến hành làm cỏ, vun xới định kì trong 3 năm đầu sau khi trồng và thực hiện tỉa cành vào đầu mùa khô?',
+          rubric: [
+            {
+              id: 'r1_1',
+              points: 0.25,
+              text: 'Làm cỏ, vun xới làm cho đất tơi xốp, tăng khả năng thấm nước và giữ ẩm cho đất.'
+            },
+            {
+              id: 'r1_2',
+              points: 0.25,
+              text: 'Loại bỏ cỏ dại cạnh tranh ánh sáng, nước, dinh dưỡng với cây rừng và phá bỏ nơi ẩn nấp của sâu, bệnh hại; giúp cây tăng tỉ lệ sống, sinh trưởng nhanh, sớm khép tán.'
+            },
+            {
+              id: 'r1_3',
+              points: 0.25,
+              text: 'Tỉa cành giúp cắt bỏ cành già phía dưới tán (quang hợp kém, tiêu tốn dinh dưỡng) để tập trung dinh dưỡng cho ngọn và tán trên, tăng hiệu quả trao đổi chất, giảm khuyết tật (mắt chết) và nâng cao chất lượng gỗ.'
+            },
+            {
+              id: 'r1_4',
+              points: 0.25,
+              text: 'Thực hiện tỉa cành vào đầu mùa khô, thời tiết khô ráo giúp vết cắt mau liền sẹo, hạn chế nấm bệnh xâm nhập gây hại cây.'
+            }
+          ],
+          commonMistake: 'Thường quên ý "sớm khép tán" trong 3 năm đầu, quên thuật ngữ khuyết tật "mắt chết" trong gỗ và quên giải thích lí do thực hiện tỉa cành vào "đầu mùa khô".'
+        },
+        {
+          id: 'P3_C2',
+          num: 2,
+          level: 'TH',
+          maxScore: 0.5,
+          chapter: 'Chương IV • Bài 9',
+          question: 'Phân biệt phương thức nuôi trồng thủy sản bán thâm canh và nuôi trồng thủy sản thâm canh về nguồn thức ăn, mức độ kiểm soát môi trường và điều kiện áp dụng.',
+          rubric: [
+            {
+              id: 'r2_1',
+              points: 0.25,
+              text: 'Nuôi trồng thủy sản bán thâm canh: Nguồn thức ăn gồm thức ăn tự nhiên kết hợp thức ăn nhân tạo; chỉ kiểm soát được một phần quá trình tăng trưởng và sản lượng; dễ vận hành quản lí, phù hợp với điều kiện kinh tế của quy mô hộ vừa và nhỏ.'
+            },
+            {
+              id: 'r2_2',
+              points: 0.25,
+              text: 'Nuôi trồng thủy sản thâm canh: Sử dụng 100% giống nhân tạo và thức ăn công nghiệp; kiểm soát chặt chẽ môi trường nước, quá trình tăng trưởng và sản lượng bằng hệ thống thiết bị hỗ trợ; đòi hỏi vốn đầu tư lớn và trình độ kĩ thuật cao.'
+            }
+          ],
+          commonMistake: 'Trình bày lan man ưu – nhược điểm chung mà thiếu đối chiếu đủ cả 3 tiêu chí: nguồn thức ăn, mức độ kiểm soát môi trường/sản lượng và điều kiện áp dụng.'
+        },
+        {
+          id: 'P3_C3',
+          num: 3,
+          level: 'VD',
+          maxScore: 1.5,
+          chapter: 'Chương V • Bài 10, 11, 12',
+          question: 'Một hộ gia đình chuẩn bị ao đất để nuôi cá tra thâm canh nhưng nguồn nước cấp vào ao có màu vàng cam (do nhiễm phèn) và nhiều tạp chất lơ lửng. Hãy vận dụng kiến thức về xử lí và quản lí môi trường nuôi thủy sản để:\na) Trình bày quy trình 4 bước cơ bản xử lí nguồn nước trước khi thả cá.\nb) Đề xuất các biện pháp cụ thể để khắc phục hiện tượng nước nhiễm phèn và duy trì ổn định môi trường nước trong quá trình nuôi.',
+          diagram: 'waterTreatment4Steps',
+          rubric: [
+            {
+              id: 'r3_1',
+              points: 0.15,
+              text: 'a) Bước 1 – Lắng lọc: Đưa nước qua túi lọc vào ao lắng để loại trừ rác, cá tạp và các tạp chất lơ lửng trong nước.'
+            },
+            {
+              id: 'r3_2',
+              points: 0.20,
+              text: 'a) Bước 2 – Diệt tạp, khử khuẩn: Sử dụng hóa chất trong danh mục cho phép (chlorine, thuốc tím...) để tiêu diệt vi sinh vật có hại, mầm bệnh và ấu trùng địch hại.'
+            },
+            {
+              id: 'r3_3',
+              points: 0.20,
+              text: 'a) Bước 3 – Khử hóa chất: Quạt nước, phơi nắng để phân hủy hết dư lượng hóa chất đã sử dụng ở bước 2.'
+            },
+            {
+              id: 'r3_4',
+              points: 0.20,
+              text: 'a) Bước 4 – Bón phân gây màu: Bổ sung dinh dưỡng kích thích sinh vật phù du phát triển tạo màu nước xanh nhạt (xanh nõn chuối), cung cấp thức ăn tự nhiên, oxygen hòa tan và hạn chế tảo đáy. (Lưu ý: Sai thứ tự bước chỉ tính tối đa 50% điểm ý a).'
+            },
+            {
+              id: 'r3_5',
+              points: 0.25,
+              text: 'b) Khắc phục nước nhiễm phèn: Thau rửa đáy ao nhiều lần, bón vôi (CaCO₃ hoặc CaO) với liều lượng thích hợp để trung hòa acid, nâng độ pH lên mức an toàn (6,5 – 8,5) và kết tủa phèn trước khi lấy nước mới gây màu.'
+            },
+            {
+              id: 'r3_6',
+              points: 0.25,
+              text: 'b) Duy trì ổn định môi trường (Quản lí thức ăn & chỉ tiêu): Quản lí chặt chẽ lượng thức ăn tránh dư thừa; theo dõi, kiểm tra định kì các chỉ tiêu nhiệt độ, độ trong, pH, DO, NH₃.'
+            },
+            {
+              id: 'r3_7',
+              points: 0.25,
+              text: 'b) Duy trì ổn định môi trường (Thiết bị & vi sinh): Vận hành máy quạt nước/sục khí đảm bảo hàm lượng oxygen hòa tan (DO ≥ 4 mg/L) và bổ sung định kì chế phẩm vi sinh (Bacillus, Nitrosomonas, Nitrobacter...) phân giải chất thải hữu cơ, chuyển hóa khí độc.'
+            }
+          ],
+          commonMistake: 'Đảo lộn thứ tự 4 bước xử lí nước (bị trừ 50% điểm ý a); quên đề xuất bón vôi (CaCO₃/CaO) và thau rửa đáy ao để hạ phèn; hoặc thiếu ngưỡng DO ≥ 4 mg/L cho cá.'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 4. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG
+    // =========================================================================
+    const STORAGE_KEY_URL = 'cn12_hk1_gas_url';
+
+    let appState = {
+      hoTen: '',
+      lop: '',
+      mode: 'FULL', // 'FULL', 'NB', 'TH', 'VD'
+      activeP1: [],
+      activeP2: [],
+      activeP3: [],
+      answersP1: {}, // { questionId: 'A'|'B'|'C'|'D' }
+      answersP2: {}, // { 'P2_C1_a': true|false }
+      answersP3: {}, // { questionId: 'text...' }
+      rubricChecked: {}, // { rubricId: true|false }
+      totalSeconds: 45 * 60,
+      remainingSeconds: 45 * 60,
+      elapsedSeconds: 0,
+      timerInterval: null,
+      submitted: false,
+      scores: { p1: 0, p2: 0, p3: 0, total: 0, maxP1: 3, maxP2: 4, maxP3: 3, maxTotal: 10 }
+    };
+
+    // Khởi tạo trạng thái Google Sheet URL
+    function updateSheetStatusUI() {
+      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const dot = document.getElementById('sheetStatusDot');
+      const txt = document.getElementById('sheetStatusText');
+      if (url.startsWith('https://script.google.com/')) {
+        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-500';
+        txt.textContent = 'Trạng thái Google Sheet: Đã kết nối sẵn sàng';
+        txt.className = 'text-emerald-700 font-semibold';
+      } else {
+        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-amber-400';
+        txt.textContent = 'Trạng thái Google Sheet: Chưa cấu hình URL (Nhấn ⚙️ ở góc trên)';
+        txt.className = 'text-slate-500';
+      }
+    }
+    updateSheetStatusUI();
+
+    function selectMode(mode) {
+      playTone('click');
+      appState.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-mode') === mode;
+        if (isSelected) {
+          btn.className = 'mode-btn text-left p-4 rounded-2xl border-2 border-teal-600 bg-teal-50/80 shadow-sm transition flex flex-col justify-between gap-2';
+        } else {
+          btn.className = 'mode-btn text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-teal-300 bg-white transition flex flex-col justify-between gap-2';
+        }
+      });
+    }
+
+    function getModeDisplayName(mode) {
+      const map = {
+        FULL: 'Đề chuẩn 45 phút (10 điểm)',
+        NB: 'Luyện tập: Nhận biết',
+        TH: 'Luyện tập: Thông hiểu',
+        VD: 'Luyện tập: Vận dụng'
+      };
+      return map[mode] || mode;
+    }
+
+    // =========================================================================
+    // 5. BẮT ĐẦU LÀM BÀI & DỰNG GIAO DIỆN CÂU HỎI
+    // =========================================================================
+    function startQuiz() {
+      const hoTen = document.getElementById('inputHoTen').value.trim();
+      const lop = document.getElementById('inputLop').value.trim();
+      const errEl = document.getElementById('startErrorMsg');
+
+      if (!hoTen || !lop) {
+        playTone('warn');
+        errEl.textContent = '⚠️ Vui lòng nhập đầy đủ Họ và tên và Lớp trước khi bắt đầu làm bài!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      playTone('start');
+
+      appState.hoTen = hoTen;
+      appState.lop = lop.toUpperCase();
+      appState.answersP1 = {};
+      appState.answersP2 = {};
+      appState.answersP3 = {};
+      appState.rubricChecked = {};
+      appState.submitted = false;
+
+      // Lọc câu hỏi theo chế độ
+      if (appState.mode === 'FULL') {
+        appState.activeP1 = [...QUESTION_BANK.part1];
+        appState.activeP2 = JSON.parse(JSON.stringify(QUESTION_BANK.part2));
+        appState.activeP3 = [...QUESTION_BANK.part3];
+        appState.totalSeconds = 45 * 60;
+      } else {
+        const lvl = appState.mode;
+        appState.activeP1 = QUESTION_BANK.part1.filter(q => q.level === lvl);
+        appState.activeP2 = QUESTION_BANK.part2
+          .map(q => ({
+            ...q,
+            items: q.items.filter(it => it.level === lvl)
+          }))
+          .filter(q => q.items.length > 0);
+        appState.activeP3 = QUESTION_BANK.part3.filter(q => q.level === lvl);
+        appState.totalSeconds = (lvl === 'VD' ? 20 : 25) * 60;
+      }
+
+      appState.remainingSeconds = appState.totalSeconds;
+      appState.elapsedSeconds = 0;
+
+      // Cập nhật HUD
+      document.getElementById('hudStudentInfo').textContent = `${appState.hoTen} (${appState.lop})`;
+      document.getElementById('hudModeLabel').textContent = getModeDisplayName(appState.mode);
+      document.getElementById('quizStatusBar').classList.remove('hidden');
+
+      renderQuiz();
+      updateProgressHUD();
+
+      document.getElementById('screenStart').classList.add('hidden');
+      document.getElementById('screenResult').classList.add('hidden');
+      document.getElementById('screenQuiz').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      startTimer();
+    }
+
+    function startTimer() {
+      if (appState.timerInterval) clearInterval(appState.timerInterval);
+      updateTimerDisplay();
+      appState.timerInterval = setInterval(() => {
+        appState.remainingSeconds--;
+        appState.elapsedSeconds++;
+        updateTimerDisplay();
+        if (appState.remainingSeconds <= 0) {
+          clearInterval(appState.timerInterval);
+          submitQuiz(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(Math.max(0, appState.remainingSeconds) / 60);
+      const s = Math.max(0, appState.remainingSeconds) % 60;
+      const timerEl = document.getElementById('hudTimer');
+      const boxEl = document.getElementById('timerBox');
+      timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      if (appState.remainingSeconds <= 180) {
+        timerEl.className = 'font-mono font-bold text-rose-400 text-sm sm:text-base animate-pulse';
+        boxEl.className = 'flex items-center gap-1.5 bg-rose-950/90 px-3 py-1 rounded-lg border border-rose-500';
+      } else {
+        timerEl.className = 'font-mono font-bold text-amber-300 text-sm sm:text-base';
+        boxEl.className = 'flex items-center gap-1.5 bg-slate-800 px-3 py-1 rounded-lg border border-slate-700';
+      }
+    }
+
+    function levelBadgeHtml(level) {
+      if (level === 'NB') return '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">Nhận biết</span>';
+      if (level === 'TH') return '<span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">Thông hiểu</span>';
+      return '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">Vận dụng</span>';
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      const navGrid = document.getElementById('questionNavGrid');
+      let html = '';
+      let navHtml = '';
+
+      // --- PHẦN I ---
+      if (appState.activeP1.length > 0) {
+        const p1Points = (appState.activeP1.length * 0.25).toFixed(2).replace('.', ',');
+        html += `
+          <div class="space-y-4">
+            <div class="bg-gradient-to-r from-teal-700 to-emerald-700 text-white px-5 py-3.5 rounded-2xl shadow-sm">
+              <h3 class="font-extrabold text-base sm:text-lg">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (${p1Points} điểm)</h3>
+              <p class="text-xs text-teal-100 mt-0.5">Mỗi câu hỏi thí sinh chỉ chọn một phương án đúng nhất (0,25 điểm/câu).</p>
+            </div>
+        `;
+
+        appState.activeP1.forEach((q, idx) => {
+          const displayNum = appState.mode === 'FULL' ? q.num : idx + 1;
+          navHtml += `<a href="#anchor_${q.id}" id="nav_${q.id}" class="w-9 h-9 rounded-lg bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center hover:ring-2 hover:ring-teal-500 transition">I.${displayNum}</a>`;
+
+          html += `
+            <article id="anchor_${q.id}" class="glass-card rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-3.5 scroll-mt-28">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-600 text-white font-bold text-xs">Câu ${displayNum}</span>
+                  ${levelBadgeHtml(q.level)}
+                </div>
+                <span class="text-xs text-slate-400 font-medium">${q.chapter}</span>
+              </div>
+              <p class="font-semibold text-slate-900 text-sm sm:text-base leading-relaxed">${q.question}</p>
+              ${q.diagram && SVG_DIAGRAMS[q.diagram] ? SVG_DIAGRAMS[q.diagram] : ''}
+              <div class="grid grid-cols-1 gap-2.5 pt-1">
+                ${Object.entries(q.options).map(([key, text]) => `
+                  <button type="button" onclick="selectP1('${q.id}', '${key}')" id="opt_${q.id}_${key}"
+                    class="opt-btn-${q.id} w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-400 bg-white active:scale-[0.995] transition flex items-start gap-3">
+                    <span class="opt-circle-${q.id} w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${key}</span>
+                    <span class="text-sm sm:text-[15px] text-slate-800 leading-snug">${text}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // --- PHẦN II ---
+      if (appState.activeP2.length > 0) {
+        const p2Max = appState.mode === 'FULL'
+          ? '4,00'
+          : (appState.activeP2.reduce((acc, q) => acc + q.items.length * 0.25, 0)).toFixed(2).replace('.', ',');
+        html += `
+          <div class="space-y-4">
+            <div class="bg-gradient-to-r from-cyan-700 to-sky-700 text-white px-5 py-3.5 rounded-2xl shadow-sm">
+              <h3 class="font-extrabold text-base sm:text-lg">PHẦN II. Câu trắc nghiệm đúng sai (${p2Max} điểm)</h3>
+              <p class="text-xs text-cyan-100 mt-0.5">Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng hoặc Sai. (Chuẩn Bộ GD&ĐT: đúng 1 ý = 0,1đ; 2 ý = 0,25đ; 3 ý = 0,5đ; 4 ý = 1,0đ).</p>
+            </div>
+        `;
+
+        appState.activeP2.forEach((q, idx) => {
+          const displayNum = appState.mode === 'FULL' ? q.num : idx + 1;
+          navHtml += `<a href="#anchor_${q.id}" id="nav_${q.id}" class="w-10 h-9 rounded-lg bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center hover:ring-2 hover:ring-cyan-500 transition">II.${displayNum}</a>`;
+
+          html += `
+            <article id="anchor_${q.id}" class="glass-card rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 scroll-mt-28">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-bold text-xs">Câu ${displayNum} (Đúng/Sai)</span>
+                <span class="text-xs text-slate-400 font-medium">${q.chapter}</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-[15px] text-slate-800 leading-relaxed font-medium">
+                ${q.stem}
+              </div>
+              ${q.diagram && SVG_DIAGRAMS[q.diagram] ? SVG_DIAGRAMS[q.diagram] : ''}
+              <div class="space-y-3">
+                ${q.items.map(item => {
+                  const itemKey = `${q.id}_${item.key}`;
+                  return `
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="space-y-1 flex-1">
+                        <div class="flex items-center gap-2">
+                          <span class="font-extrabold text-cyan-700 text-sm">${item.key})</span>
+                          ${levelBadgeHtml(item.level)}
+                        </div>
+                        <p class="text-sm text-slate-800 leading-relaxed">${item.text}</p>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                        <button type="button" onclick="selectP2('${q.id}', '${itemKey}', true)" id="btn_${itemKey}_true"
+                          class="px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm hover:border-emerald-400 transition min-w-[76px]">
+                          Đúng
+                        </button>
+                        <button type="button" onclick="selectP2('${q.id}', '${itemKey}', false)" id="btn_${itemKey}_false"
+                          class="px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm hover:border-rose-400 transition min-w-[76px]">
+                          Sai
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      // --- PHẦN III ---
+      if (appState.activeP3.length > 0) {
+        const p3Max = appState.activeP3.reduce((acc, q) => acc + q.maxScore, 0).toFixed(2).replace('.', ',');
+        html += `
+          <div class="space-y-4">
+            <div class="bg-gradient-to-r from-emerald-800 to-teal-800 text-white px-5 py-3.5 rounded-2xl shadow-sm">
+              <h3 class="font-extrabold text-base sm:text-lg">PHẦN III. Câu hỏi tự luận (${p3Max} điểm)</h3>
+              <p class="text-xs text-emerald-100 mt-0.5">Nhập câu trả lời của em vào khung bên dưới để đối chiếu đáp án chuẩn & tự đánh giá theo thang điểm Rubric sau khi nộp bài.</p>
+            </div>
+        `;
+
+        appState.activeP3.forEach((q, idx) => {
+          const displayNum = appState.mode === 'FULL' ? q.num : idx + 1;
+          navHtml += `<a href="#anchor_${q.id}" id="nav_${q.id}" class="w-11 h-9 rounded-lg bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center hover:ring-2 hover:ring-emerald-500 transition">III.${displayNum}</a>`;
+
+          html += `
+            <article id="anchor_${q.id}" class="glass-card rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-3.5 scroll-mt-28">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-xs">Câu ${displayNum} (${String(q.maxScore).replace('.', ',')} điểm)</span>
+                  ${levelBadgeHtml(q.level)}
+                </div>
+                <span class="text-xs text-slate-400 font-medium">${q.chapter}</span>
+              </div>
+              <p class="font-semibold text-slate-900 text-sm sm:text-base leading-relaxed whitespace-pre-line">${q.question}</p>
+              ${q.diagram && SVG_DIAGRAMS[q.diagram] ? SVG_DIAGRAMS[q.diagram] : ''}
+              <div>
+                <textarea id="txt_${q.id}" rows="4" oninput="inputP3('${q.id}', this.value)"
+                  placeholder="Nhập dàn ý hoặc bài làm tự luận của em tại đây (không bắt buộc nếu em muốn đối chiếu đáp án sau khi nộp)..."
+                  class="w-full p-3.5 rounded-xl border-2 border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm text-slate-800 transition"></textarea>
+              </div>
+            </article>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+      navGrid.innerHTML = navHtml;
+    }
+
+    // =========================================================================
+    // 6. TƯƠNG TÁC CHỌN ĐÁP ÁN & CẬP NHẬT TIẾN ĐỘ
+    // =========================================================================
+    function selectP1(qId, optKey) {
+      playTone('click');
+      appState.answersP1[qId] = optKey;
+
+      document.querySelectorAll(`.opt-btn-${qId}`).forEach(btn => {
+        btn.className = `opt-btn-${qId} w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-400 bg-white active:scale-[0.995] transition flex items-start gap-3`;
+      });
+      document.querySelectorAll(`.opt-circle-${qId}`).forEach(c => {
+        c.className = `opt-circle-${qId} w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5`;
+      });
+
+      const activeBtn = document.getElementById(`opt_${qId}_${optKey}`);
+      if (activeBtn) {
+        activeBtn.className = `opt-btn-${qId} w-full text-left p-3.5 rounded-xl border-2 border-teal-600 bg-teal-50/90 shadow-sm transition flex items-start gap-3`;
+        const circle = activeBtn.querySelector(`.opt-circle-${qId}`);
+        if (circle) {
+          circle.className = `opt-circle-${qId} w-7 h-7 rounded-full bg-teal-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5`;
+        }
+      }
+
+      const navBtn = document.getElementById(`nav_${qId}`);
+      if (navBtn) navBtn.className = 'w-9 h-9 rounded-lg bg-teal-600 text-white font-bold text-xs flex items-center justify-center shadow-sm transition';
+
+      updateProgressHUD();
+    }
+
+    function selectP2(qId, itemKey, val) {
+      playTone('click');
+      appState.answersP2[itemKey] = val;
+
+      const btnT = document.getElementById(`btn_${itemKey}_true`);
+      const btnF = document.getElementById(`btn_${itemKey}_false`);
+
+      if (val === true) {
+        btnT.className = 'px-4 py-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-sm transition min-w-[76px]';
+        btnF.className = 'px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm hover:border-rose-400 transition min-w-[76px]';
+      } else {
+        btnT.className = 'px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm hover:border-emerald-400 transition min-w-[76px]';
+        btnF.className = 'px-4 py-2.5 rounded-xl border-2 border-rose-600 bg-rose-600 text-white font-bold text-xs sm:text-sm shadow-sm transition min-w-[76px]';
+      }
+
+      // Kiểm tra xem câu Phần II đã trả lời đủ các ý chưa
+      const parentQ = appState.activeP2.find(q => q.id === qId);
+      if (parentQ) {
+        const allAnswered = parentQ.items.every(it => appState.answersP2[`${qId}_${it.key}`] !== undefined);
+        const navBtn = document.getElementById(`nav_${qId}`);
+        if (navBtn && allAnswered) {
+          navBtn.className = 'w-10 h-9 rounded-lg bg-cyan-600 text-white font-bold text-xs flex items-center justify-center shadow-sm transition';
+        }
+      }
+
+      updateProgressHUD();
+    }
+
+    function inputP3(qId, text) {
+      appState.answersP3[qId] = text;
+      const navBtn = document.getElementById(`nav_${qId}`);
+      if (navBtn) {
+        if (text.trim().length > 0) {
+          navBtn.className = 'w-11 h-9 rounded-lg bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-sm transition';
+        } else {
+          navBtn.className = 'w-11 h-9 rounded-lg bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center transition';
+        }
+      }
+      updateProgressHUD();
+    }
+
+    function updateProgressHUD() {
+      const totalItems =
+        appState.activeP1.length +
+        appState.activeP2.reduce((sum, q) => sum + q.items.length, 0) +
+        appState.activeP3.length;
+
+      const answeredItems =
+        Object.keys(appState.answersP1).length +
+        Object.keys(appState.answersP2).length +
+        Object.values(appState.answersP3).filter(v => v && v.trim().length > 0).length;
+
+      document.getElementById('hudProgress').textContent = `${answeredItems}/${totalItems}`;
+    }
+
+    // =========================================================================
+    // 7. XÁC NHẬN & CHẤM ĐIỂM BÀI LÀM
+    // =========================================================================
+    function openConfirmSubmitModal() {
+      playTone('click');
+      const totalObj = appState.activeP1.length + appState.activeP2.reduce((s, q) => s + q.items.length, 0);
+      const doneObj = Object.keys(appState.answersP1).length + Object.keys(appState.answersP2).length;
+      const missing = totalObj - doneObj;
+
+      const desc = missing > 0
+        ? `Em còn <strong>${missing}</strong> ý trắc nghiệm chưa chọn đáp án. Em vẫn muốn nộp bài ngay bây giờ chứ?`
+        : `Em đã hoàn thành toàn bộ các câu trắc nghiệm. Nhấn <strong>"Nộp bài ngay"</strong> để xem điểm và lời giải chi tiết!`;
+
+      document.getElementById('confirmSubmitDesc').innerHTML = desc;
+      document.getElementById('modalConfirmSubmit').classList.remove('hidden');
+    }
+
+    function closeConfirmSubmitModal() {
+      playTone('click');
+      document.getElementById('modalConfirmSubmit').classList.add('hidden');
+    }
+
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m} phút ${s < 10 ? '0' : ''}${s} giây`;
+    }
+
+    function submitQuiz(isTimeout) {
+      closeConfirmSubmitModal();
+      if (appState.timerInterval) clearInterval(appState.timerInterval);
+      appState.submitted = true;
+      playTone('submit');
+
+      // Tính điểm Phần I (0,25đ / câu)
+      let scoreP1 = 0;
+      appState.activeP1.forEach(q => {
+        if (appState.answersP1[q.id] === q.answer) scoreP1 += 0.25;
+      });
+      const maxP1 = appState.activeP1.length * 0.25;
+
+      // Tính điểm Phần II
+      let scoreP2 = 0;
+      let maxP2 = 0;
+      appState.activeP2.forEach(q => {
+        let correctCount = 0;
+        q.items.forEach(it => {
+          const userVal = appState.answersP2[`${q.id}_${it.key}`];
+          if (userVal === it.answer) correctCount++;
+        });
+
+        if (appState.mode === 'FULL') {
+          // Thang điểm chuẩn Bộ GD&ĐT cho câu 4 ý: 1 ý = 0.1; 2 ý = 0.25; 3 ý = 0.5; 4 ý = 1.0
+          maxP2 += 1.0;
+          if (correctCount === 1) scoreP2 += 0.1;
+          else if (correctCount === 2) scoreP2 += 0.25;
+          else if (correctCount === 3) scoreP2 += 0.5;
+          else if (correctCount === 4) scoreP2 += 1.0;
+        } else {
+          // Chế độ luyện theo mức độ: 0,25đ / ý
+          maxP2 += q.items.length * 0.25;
+          scoreP2 += correctCount * 0.25;
+        }
+      });
+
+      const maxP3 = appState.activeP3.reduce((s, q) => s + q.maxScore, 0);
+
+      appState.scores = {
+        p1: Number(scoreP1.toFixed(2)),
+        p2: Number(scoreP2.toFixed(2)),
+        p3: 0,
+        total: Number((scoreP1 + scoreP2).toFixed(2)),
+        maxP1: Number(maxP1.toFixed(2)),
+        maxP2: Number(maxP2.toFixed(2)),
+        maxP3: Number(maxP3.toFixed(2)),
+        maxTotal: Number((maxP1 + maxP2 + maxP3).toFixed(2))
+      };
+
+      // Cập nhật giao diện Kết quả
+      document.getElementById('quizStatusBar').classList.add('hidden');
+      document.getElementById('screenQuiz').classList.add('hidden');
+      document.getElementById('screenResult').classList.remove('hidden');
+
+      document.getElementById('resStudentName').textContent = `${appState.hoTen} – Lớp ${appState.lop}`;
+      document.getElementById('resMetaInfo').textContent =
+        `${getModeDisplayName(appState.mode)} • Thời gian làm bài: ${formatDuration(appState.elapsedSeconds)}${isTimeout ? ' (Hết giờ tự động nộp)' : ''}`;
+
+      document.getElementById('resMaxP1').textContent = `/ ${appState.scores.maxP1.toFixed(2).replace('.', ',')} đ`;
+      document.getElementById('resMaxP2').textContent = `/ ${appState.scores.maxP2.toFixed(2).replace('.', ',')} đ`;
+      document.getElementById('resMaxP3').textContent = `/ ${appState.scores.maxP3.toFixed(2).replace('.', ',')} đ`;
+      document.getElementById('resMaxTotal').textContent = `/ ${appState.scores.maxTotal.toFixed(1).replace('.', ',')} đ`;
+
+      refreshScoreBoard();
+      renderReview('ALL');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function refreshScoreBoard() {
+      // Tính lại điểm Phần III từ các mục Rubric học sinh tự tích
+      let scoreP3 = 0;
+      appState.activeP3.forEach(q => {
+        q.rubric.forEach(r => {
+          if (appState.rubricChecked[r.id]) scoreP3 += r.points;
+        });
+      });
+      appState.scores.p3 = Number(scoreP3.toFixed(2));
+      appState.scores.total = Number((appState.scores.p1 + appState.scores.p2 + appState.scores.p3).toFixed(2));
+
+      document.getElementById('resScoreP1').textContent = appState.scores.p1.toFixed(2).replace('.', ',');
+      document.getElementById('resScoreP2').textContent = appState.scores.p2.toFixed(2).replace('.', ',');
+      document.getElementById('resScoreP3').textContent = appState.scores.p3.toFixed(2).replace('.', ',');
+      document.getElementById('resTotalScore').textContent = appState.scores.total.toFixed(2).replace('.', ',');
+
+      const ratio = appState.scores.maxTotal > 0 ? (appState.scores.total / appState.scores.maxTotal) * 10 : 0;
+      const badge = document.getElementById('resRankBadge');
+      if (ratio >= 8.0) {
+        badge.textContent = '🌟 Xếp loại: Tốt (Xuất sắc)';
+        badge.className = 'inline-block px-3.5 py-1 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm';
+      } else if (ratio >= 6.5) {
+        badge.textContent = '👍 Xếp loại: Khá';
+        badge.className = 'inline-block px-3.5 py-1 rounded-xl bg-cyan-300 text-slate-950 font-extrabold text-sm';
+      } else if (ratio >= 5.0) {
+        badge.textContent = '📘 Xếp loại: Đạt';
+        badge.className = 'inline-block px-3.5 py-1 rounded-xl bg-amber-300 text-slate-950 font-extrabold text-sm';
+      } else {
+        badge.textContent = '💪 Xếp loại: Cần ôn tập thêm';
+        badge.className = 'inline-block px-3.5 py-1 rounded-xl bg-rose-300 text-slate-950 font-extrabold text-sm';
+      }
+    }
+
+    function toggleRubricItem(rubricId) {
+      playTone('click');
+      appState.rubricChecked[rubricId] = !appState.rubricChecked[rubricId];
+      refreshScoreBoard();
+    }
+
+    function filterReview(filterType) {
+      playTone('click');
+      document.querySelectorAll('.rev-filter-btn').forEach((btn, idx) => {
+        const active = (filterType === 'ALL' && idx === 0) || (filterType === 'WRONG' && idx === 1);
+        btn.className = active
+          ? 'rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white'
+          : 'rev-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200';
+      });
+      renderReview(filterType);
+    }
+
+    function renderReview(filterType) {
+      const revContainer = document.getElementById('reviewContainer');
+      let html = '';
+
+      // --- REVIEW PHẦN I ---
+      appState.activeP1.forEach((q, idx) => {
+        const userAns = appState.answersP1[q.id];
+        const isCorrect = userAns === q.answer;
+        if (filterType === 'WRONG' && isCorrect) return;
+        const displayNum = appState.mode === 'FULL' ? q.num : idx + 1;
+
+        html += `
+          <div class="glass-card rounded-2xl p-4 sm:p-6 shadow-sm border-l-4 ${isCorrect ? 'border-l-emerald-500' : 'border-l-rose-500'} border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg ${isCorrect ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-bold text-xs">
+                  Phần I – Câu ${displayNum} (${isCorrect ? '+0,25đ' : '0đ'})
+                </span>
+                ${levelBadgeHtml(q.level)}
+              </div>
+              <span class="text-xs font-bold ${isCorrect ? 'text-emerald-700' : 'text-rose-600'}">
+                ${isCorrect ? '✔ Chính xác' : (userAns ? `✘ Em chọn ${userAns} (Đáp án: ${q.answer})` : `⚠️ Chưa chọn (Đáp án: ${q.answer})`)}
+              </span>
+            </div>
+
+            <p class="font-semibold text-slate-900 text-sm sm:text-base">${q.question}</p>
+            ${q.diagram && SVG_DIAGRAMS[q.diagram] ? SVG_DIAGRAMS[q.diagram] : ''}
+
+            <div class="grid grid-cols-1 gap-2">
+              ${Object.entries(q.options).map(([key, text]) => {
+                let cls = 'border-slate-200 bg-white text-slate-700';
+                let tag = '';
+                if (key === q.answer) {
+                  cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                  tag = '<span class="ml-auto text-xs font-bold text-emerald-700 shrink-0">✔ Đáp án đúng</span>';
+                } else if (key === userAns && !isCorrect) {
+                  cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                  tag = '<span class="ml-auto text-xs font-bold text-rose-600 shrink-0">✘ Lựa chọn của em</span>';
+                }
+                return `
+                  <div class="p-3 rounded-xl border ${cls} flex items-center gap-2.5 text-sm">
+                    <span class="w-6 h-6 rounded-full bg-white border border-current flex items-center justify-center text-xs font-bold shrink-0">${key}</span>
+                    <span>${text}</span>
+                    ${tag}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 text-xs sm:text-sm space-y-1.5 text-slate-800">
+              <p><strong class="text-teal-900">💡 Lời giải chi tiết:</strong> ${q.explanation}</p>
+              <p class="text-amber-900 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">
+                <strong>⚠️ Lỗi học sinh hay gặp:</strong> ${q.commonMistake}
+              </p>
+            </div>
+          </div>
+        `;
+      });
+
+      // --- REVIEW PHẦN II ---
+      appState.activeP2.forEach((q, idx) => {
+        const displayNum = appState.mode === 'FULL' ? q.num : idx + 1;
+        let correctCount = 0;
+        q.items.forEach(it => {
+          if (appState.answersP2[`${q.id}_${it.key}`] === it.answer) correctCount++;
+        });
+        const allOk = correctCount === q.items.length;
+        if (filterType === 'WRONG' && allOk) return;
+
+        let qScore = 0;
+        if (appState.mode === 'FULL') {
+          if (correctCount === 1) qScore = 0.1;
+          else if (correctCount === 2) qScore = 0.25;
+          else if (correctCount === 3) qScore = 0.5;
+          else if (correctCount === 4) qScore = 1.0;
+        } else {
+          qScore = correctCount * 0.25;
+        }
+
+        html += `
+          <div class="glass-card rounded-2xl p-4 sm:p-6 shadow-sm border-l-4 ${allOk ? 'border-l-emerald-500' : 'border-l-amber-500'} border border-slate-200 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-cyan-700 text-white font-bold text-xs">
+                Phần II – Câu ${displayNum} (Đúng ${correctCount}/${q.items.length} ý • +${qScore.toFixed(2).replace('.', ',')}đ)
+              </span>
+              <span class="text-xs text-slate-500">${q.chapter}</span>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800">${q.stem}</div>
+            ${q.diagram && SVG_DIAGRAMS[q.diagram] ? SVG_DIAGRAMS[q.diagram] : ''}
+
+            <div class="space-y-2.5">
+              ${q.items.map(it => {
+                const uVal = appState.answersP2[`${q.id}_${it.key}`];
+                const ok = uVal === it.answer;
+                const uText = uVal === undefined ? 'Chưa chọn' : (uVal ? 'Đúng' : 'Sai');
+                const aText = it.answer ? 'Đúng' : 'Sai';
+                return `
+                  <div class="p-3.5 rounded-xl border ${ok ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40'} space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold text-cyan-800 text-sm">${it.key})</span>
+                        ${levelBadgeHtml(it.level)}
+                      </div>
+                      <span class="text-xs font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">
+                        ${ok ? `✔ Đúng (${aText})` : `✘ Em chọn: ${uText} | Đáp án: ${aText}`}
+                      </span>
+                    </div>
+                    <p class="text-sm text-slate-900">${it.text}</p>
+                    <p class="text-xs text-slate-700 bg-white/90 p-2.5 rounded-lg border border-slate-200">
+                      <strong class="text-teal-800">Giải thích:</strong> ${it.explanation}
+                    </p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <p class="text-xs sm:text-sm text-amber-900 bg-amber-50 border border-amber-200 px-3.5 py-2.5 rounded-xl">
+              <strong>⚠️ Lỗi học sinh hay gặp:</strong> ${q.commonMistake}
+            </p>
+          </div>
+        `;
+      });
+
+      // --- REVIEW PHẦN III (TỰ LUẬN + RUBRIC TỰ CHẤM) ---
+      if (filterType === 'ALL') {
+        appState.activeP3.forEach((q, idx) => {
+          const displayNum = appState.mode === 'FULL' ? q.num : idx + 1;
+          const userText = (appState.answersP3[q.id] || '').trim();
+
+          html += `
+            <div class="glass-card rounded-2xl p-4 sm:p-6 shadow-sm border-l-4 border-l-emerald-600 border border-slate-200 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-xs">
+                    Phần III – Câu ${displayNum} (Tối đa ${String(q.maxScore).replace('.', ',')} điểm)
+                  </span>
+                  ${levelBadgeHtml(q.level)}
+                </div>
+                <span class="text-xs font-semibold text-emerald-700">Tích chọn các ý em làm đúng để cộng điểm</span>
+              </div>
+
+              <p class="font-semibold text-slate-900 text-sm sm:text-base whitespace-pre-line">${q.question}</p>
+              ${q.diagram && SVG_DIAGRAMS[q.diagram] ? SVG_DIAGRAMS[q.diagram] : ''}
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+                <span class="font-bold text-slate-700">Bài làm của em:</span>
+                <p class="mt-1 text-slate-800 whitespace-pre-line">${userText || '<em class="text-slate-400">(Em chưa nhập nội dung trả lời)</em>'}</p>
+              </div>
+
+              <div class="space-y-2 bg-emerald-50/70 border border-emerald-200 p-3.5 rounded-xl">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">
+                  ✅ Hướng dẫn chấm & Rubric tự đánh giá (Tích vào các ý em đã nêu đúng):
+                </div>
+                ${q.rubric.map(r => `
+                  <label class="flex items-start gap-3 p-2.5 rounded-xl bg-white border border-emerald-200/80 cursor-pointer hover:bg-emerald-50/50 transition">
+                    <input type="checkbox" ${appState.rubricChecked[r.id] ? 'checked' : ''} onchange="toggleRubricItem('${r.id}')"
+                      class="w-5 h-5 mt-0.5 accent-emerald-600 rounded shrink-0 cursor-pointer" />
+                    <div class="text-xs sm:text-sm text-slate-800 leading-relaxed flex-1">
+                      <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-xs mr-1.5">+${String(r.points).replace('.', ',')}đ</span>
+                      <span>${r.text}</span>
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+
+              <p class="text-xs sm:text-sm text-amber-900 bg-amber-50 border border-amber-200 px-3.5 py-2.5 rounded-xl">
+                <strong>⚠️ Lỗi học sinh hay gặp:</strong> ${q.commonMistake}
+              </p>
+            </div>
+          `;
+        });
+      }
+
+      if (!html) {
+        html = `<div class="glass-card rounded-2xl p-8 text-center text-emerald-700 font-bold">🎉 Tuyệt vời! Em không có câu trắc nghiệm nào bị sai.</div>`;
+      }
+      revContainer.innerHTML = html;
+    }
+
+    function resetToStart() {
+      playTone('click');
+      if (appState.timerInterval) clearInterval(appState.timerInterval);
+      document.getElementById('quizStatusBar').classList.add('hidden');
+      document.getElementById('screenResult').classList.add('hidden');
+      document.getElementById('screenQuiz').classList.add('hidden');
+      document.getElementById('screenStart').classList.remove('hidden');
+      document.getElementById('sendSheetFeedback').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 8. CẤU HÌNH & GỬI KẾT QUẢ QUA GOOGLE APPS SCRIPT
+    // =========================================================================
+    function openConfigModal() {
+      playTone('click');
+      document.getElementById('inputScriptUrl').value = localStorage.getItem(STORAGE_KEY_URL) || '';
+      document.getElementById('configSaveMsg').classList.add('hidden');
+      document.getElementById('copyCodeMsg').classList.add('hidden');
+      document.getElementById('modalConfigSheet').classList.remove('hidden');
+    }
+
+    function closeConfigModal() {
+      playTone('click');
+      document.getElementById('modalConfigSheet').classList.add('hidden');
+    }
+
+    function saveScriptUrl() {
+      playTone('click');
+      const url = document.getElementById('inputScriptUrl').value.trim();
+      const msgEl = document.getElementById('configSaveMsg');
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        msgEl.textContent = '⚠️ URL chưa hợp lệ. URL cần bắt đầu bằng https://script.google.com/...';
+        msgEl.className = 'text-xs font-semibold text-rose-700 bg-rose-50 px-3 py-2 rounded-lg';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_URL, url);
+      updateSheetStatusUI();
+      msgEl.textContent = '✔ Đã lưu URL Google Apps Script thành công!';
+      msgEl.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg';
+      msgEl.classList.remove('hidden');
+    }
+
+    function clearScriptUrl() {
+      playTone('click');
+      localStorage.removeItem(STORAGE_KEY_URL);
+      document.getElementById('inputScriptUrl').value = '';
+      updateSheetStatusUI();
+      const msgEl = document.getElementById('configSaveMsg');
+      msgEl.textContent = 'Đã xóa URL Google Sheet.';
+      msgEl.className = 'text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-2 rounded-lg';
+      msgEl.classList.remove('hidden');
+    }
+
+    function copyAppsScriptCode() {
+      playTone('click');
+      const textarea = document.getElementById('appsScriptCodeBox');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        document.getElementById('copyCodeMsg').classList.remove('hidden');
+      } catch (err) {
+        // Fallback nếu không copy tự động được
+      }
+    }
+
+    async function sendResultToGoogleSheet() {
+      playTone('click');
+      const url = localStorage.getItem(STORAGE_KEY_URL) || '';
+      const fbEl = document.getElementById('sendSheetFeedback');
+      const btn = document.getElementById('btnSendSheet');
+
+      if (!url) {
+        fbEl.innerHTML = '⚠️ Chưa có URL Google Sheet! Giáo viên hoặc học sinh vui lòng nhấn nút <strong>⚙️ Google Sheet</strong> ở góc trên cùng để dán link Web App trước khi gửi.';
+        fbEl.className = 'mt-3 text-xs sm:text-sm px-4 py-2.5 rounded-xl font-medium bg-amber-500/20 border border-amber-300/40 text-amber-100';
+        fbEl.classList.remove('hidden');
+        return;
+      }
+
+      const payload = {
+        timestamp: new Date().toLocaleString('vi-VN'),
+        hoTen: appState.hoTen,
+        lop: appState.lop,
+        cheDo: getModeDisplayName(appState.mode),
+        diemPhan1: appState.scores.p1,
+        diemPhan2: appState.scores.p2,
+        diemPhan3: appState.scores.p3,
+        tongDiem: appState.scores.total,
+        thoiGianLamBai: formatDuration(appState.elapsedSeconds)
+      };
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Đang gửi dữ liệu...</span>';
+
+      try {
+        // Sử dụng mode: 'no-cors' với text/plain để tránh lỗi CORS preflight của Google Apps Script Web App
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        playTone('submit');
+        fbEl.innerHTML = `✅ Đã gửi kết quả của <strong>${appState.hoTen} (${appState.lop})</strong> – Tổng điểm: <strong>${appState.scores.total.toFixed(2).replace('.', ',')}đ</strong> về Google Sheet thành công!`;
+        fbEl.className = 'mt-3 text-xs sm:text-sm px-4 py-2.5 rounded-xl font-medium bg-emerald-500/25 border border-emerald-300/50 text-emerald-100';
+        fbEl.classList.remove('hidden');
+        btn.innerHTML = '<span>✔ Đã gửi kết quả</span>';
+      } catch (error) {
+        playTone('warn');
+        fbEl.innerHTML = `❌ Không thể kết nối tới Google Sheet. Vui lòng kiểm tra kết nối mạng hoặc quyền truy cập "Anyone" của Web App.`;
+        fbEl.className = 'mt-3 text-xs sm:text-sm px-4 py-2.5 rounded-xl font-medium bg-rose-500/25 border border-rose-300/50 text-rose-100';
+        fbEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<span>📤 Thử gửi lại</span>';
+      }
+    }
+  </script>
+</body>
+</html>
